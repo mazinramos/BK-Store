@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BK Store — Step Up</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          bk: {
+            black: '#0B0B0C',
+            offblack: '#17181A',
+            silver: '#9AA0A8',
+            silverdark: '#6B7280',
+            offwhite: '#F2F3F5',
+            gray: '#797E86',
+          }
+        },
+        fontFamily: {
+          display: ['"Archivo Black"', 'sans-serif'],
+          body: ['Inter', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .font-display { font-family: 'Archivo Black', sans-serif; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #d7d9dc; }
+  .fade-in { animation: fadeIn .25s ease both; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(6px);} to {opacity:1; transform:none;} }
+  .skel { background: linear-gradient(90deg,#eee 25%,#f6f6f6 37%,#eee 63%); background-size:400% 100%; animation: sk 1.4s ease infinite; }
+  @keyframes sk { 0%{background-position:100% 50%} 100%{background-position:0 50%} }
+  input:focus, textarea:focus, select:focus { outline: none; }
+  .toast-enter { animation: toastIn .25s ease both; }
+  @keyframes toastIn { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+  .metallic { background: linear-gradient(135deg, #E4E6E9 0%, #B7BBC1 45%, #8A8F97 100%); }
+  .duo { filter: grayscale(1) contrast(1.05) brightness(0.97); }
+  .duo-dark { position: relative; }
+  .duo-dark::after { content:''; position:absolute; inset:0; background: linear-gradient(180deg, rgba(11,11,12,0) 40%, rgba(11,11,12,0.6) 100%); }
+</style>
+</head>
+<body class="bg-white text-bk-black">
+
+<div id="toast-root" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2"></div>
+
+<!-- DEMO BANNER -->
+<div class="bg-bk-black text-white text-[11px] font-semibold text-center py-1.5 tracking-wide">
+  DEMO BUILD — running on local sample data, no live backend connected
+</div>
+
+<!-- ANNOUNCEMENT BAR -->
+<div id="announcement-bar" class="bg-bk-offblack text-white text-xs font-medium">
+  <div class="max-w-7xl mx-auto px-4 h-9 flex items-center justify-between gap-4">
+    <p class="tracking-wide truncate">FREE SHIPPING ON ORDERS OVER 750,000 SDG</p>
+    <p class="hidden sm:block tracking-wide truncate text-bk-silver">USE CODE BK10 FOR 10% OFF</p>
+    <a href="#/track" class="tracking-wide hover:text-bk-silver transition-colors shrink-0">TRACK ORDER</a>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-black/5">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="h-20 flex items-center justify-between gap-4">
+      <button id="burger-btn" class="lg:hidden" aria-label="Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+
+      <a href="#/" class="flex items-center shrink-0">
+        <img src="bk-logo-transparent.png" alt="BK Store" class="h-9 w-auto">
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-8 text-sm font-semibold tracking-wide">
+        <a href="#/" class="hover:text-bk-silverdark transition-colors">HOME</a>
+        <a href="#/shop?gender=men" class="hover:text-bk-silverdark transition-colors">MEN</a>
+        <a href="#/shop?gender=women" class="hover:text-bk-silverdark transition-colors">WOMEN</a>
+        <a href="#/shop?gender=kids" class="hover:text-bk-silverdark transition-colors">KIDS</a>
+        <a href="#/shop" class="hover:text-bk-silverdark transition-colors">SHOP</a>
+        <a href="#/brands" class="hover:text-bk-silverdark transition-colors">BRANDS</a>
+        <a href="#/shop?sale=1" class="text-bk-silverdark">SALE</a>
+      </nav>
+
+      <div class="flex items-center gap-4 sm:gap-5 flex-1 lg:flex-none justify-end">
+        <div class="hidden md:flex items-center border border-black/10 focus-within:border-bk-black px-3 h-10 w-56">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#797E86" stroke-width="1.8" class="shrink-0"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="nav-search" type="text" placeholder="Search shoes..." class="w-full text-sm px-2 bg-transparent">
+        </div>
+        <button id="mobile-search-btn" aria-label="Search" class="md:hidden hover:text-bk-silverdark transition-colors">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+        <a href="#/account" aria-label="Account" class="hidden sm:block hover:text-bk-silverdark transition-colors">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+        </a>
+        <a href="#/wishlist" aria-label="Wishlist" class="hidden sm:block relative hover:text-bk-silverdark transition-colors">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.35-9.5-8.5C.7 8.9 2.3 5 6 5c2 0 3.3 1 4 2 0.7-1 2-2 4-2 3.7 0 5.3 3.9 3.5 7.5C19 16.65 12 21 12 21Z"/></svg>
+          <span id="wishlist-count" class="absolute -top-2 -right-2 bg-bk-black text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+        </a>
+        <a href="#/cart" aria-label="Cart" class="relative hover:text-bk-silverdark transition-colors">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span id="cart-count" class="absolute -top-2 -right-2 bg-bk-black text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+        </a>
+      </div>
+    </div>
+    <div id="mobile-search-bar" class="hidden md:hidden pb-3">
+      <div class="flex items-center border border-black/10 px-3 h-10">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#797E86" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="nav-search-mobile" type="text" placeholder="Search shoes..." class="w-full text-sm px-2 bg-transparent">
+      </div>
+    </div>
+  </div>
+  <div id="mobile-menu" class="hidden lg:hidden border-t border-black/5 bg-white">
+    <nav class="flex flex-col text-sm font-semibold tracking-wide px-4 py-2">
+      <a href="#/" class="py-3 border-b border-black/5">HOME</a>
+      <a href="#/shop?gender=men" class="py-3 border-b border-black/5">MEN</a>
+      <a href="#/shop?gender=women" class="py-3 border-b border-black/5">WOMEN</a>
+      <a href="#/shop?gender=kids" class="py-3 border-b border-black/5">KIDS</a>
+      <a href="#/shop" class="py-3 border-b border-black/5">SHOP</a>
+      <a href="#/brands" class="py-3 border-b border-black/5">BRANDS</a>
+      <a href="#/shop?sale=1" class="py-3 border-b border-black/5 text-bk-silverdark">SALE</a>
+      <a href="#/account" class="py-3 border-b border-black/5">ACCOUNT</a>
+      <a href="#/wishlist" class="py-3 border-b border-black/5">WISHLIST</a>
+      <a href="#/track" class="py-3">TRACK ORDER</a>
+    </nav>
+  </div>
+</header>
+
+<main id="app" class="min-h-[60vh]"></main>
+
+<!-- NEWSLETTER -->
+<section id="newsletter-section" class="bg-bk-offwhite">
+  <div class="max-w-7xl mx-auto px-4 py-14 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div>
+      <h3 class="font-display text-2xl mb-1">STAY IN THE LOOP</h3>
+      <p class="text-bk-gray text-sm">Sign up for early access to drops, offers and restocks.</p>
+    </div>
+    <form id="newsletter-form" class="flex w-full md:w-auto gap-2">
+      <input required type="email" id="newsletter-email" placeholder="Enter your email" class="flex-1 md:w-72 px-4 py-3 border border-black/15 text-sm bg-white">
+      <button type="submit" class="bg-bk-black text-white font-bold text-sm tracking-wide px-6 py-3 hover:bg-bk-silverdark transition-colors">SUBSCRIBE</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-bk-black text-white">
+  <div class="max-w-7xl mx-auto px-4 py-16 grid grid-cols-2 md:grid-cols-5 gap-8">
+    <div class="col-span-2">
+      <img src="bk-logo-transparent.png" alt="BK Store" class="h-8 w-auto mb-4" style="filter:invert(1) brightness(2);">
+      <p class="text-white/50 text-sm max-w-xs">Premium footwear for every step. Sneakers, running, casual and sport — own how you move.</p>
+    </div>
+    <div>
+      <p class="font-semibold text-sm mb-4 tracking-wide">SHOP</p>
+      <ul class="space-y-2 text-sm text-white/50">
+        <li><a href="#/shop" class="hover:text-white">All shoes</a></li>
+        <li><a href="#/shop?gender=men" class="hover:text-white">Men</a></li>
+        <li><a href="#/shop?gender=women" class="hover:text-white">Women</a></li>
+        <li><a href="#/shop?gender=kids" class="hover:text-white">Kids</a></li>
+        <li><a href="#/shop?sale=1" class="hover:text-white">Sale</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="font-semibold text-sm mb-4 tracking-wide">CUSTOMER CARE</p>
+      <ul class="space-y-2 text-sm text-white/50">
+        <li><a href="#/contact" class="hover:text-white">Contact us</a></li>
+        <li><a href="#/faq" class="hover:text-white">FAQ</a></li>
+        <li><a href="#/track" class="hover:text-white">Track order</a></li>
+        <li><a href="#/account/orders" class="hover:text-white">My orders</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="font-semibold text-sm mb-4 tracking-wide">COMPANY</p>
+      <ul class="space-y-2 text-sm text-white/50">
+        <li><a href="#/about" class="hover:text-white">About BK</a></li>
+        <li><a href="#/privacy" class="hover:text-white">Privacy policy</a></li>
+        <li><a href="#/terms" class="hover:text-white">Terms of service</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-white/10 py-5">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40">
+      <p>&copy; <span id="footer-year"></span> BK Store. All rights reserved.</p>
+      <p>Cash on delivery available &middot; Demo build &middot; Product photos via Unsplash</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* =================================================================
+   BK STORE — fully self-contained demo (no backend).
+   All data lives in-memory + localStorage. Swap this data layer for
+   Firebase (or any API) later without touching the render functions.
+================================================================= */
+const PLACEHOLDER = "https://images.unsplash.com/photo-1676379827610-c380c52db0c6?q=80&w=800&auto=format&fit=crop";
+const SETTINGS = { storeName:"BK Store", currencySymbol:"SDG", currencyPosition:"after", shippingFee:60000, freeShippingThreshold:750000, lowStockThreshold:5 };
+
+document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+/* ---------------------------------------------------------------
+   REAL PRODUCT PHOTOGRAPHY (Unsplash, free license — see credits
+   at the bottom of this file for photographer attribution)
+--------------------------------------------------------------- */
+const IMG = {
+  white:  'https://images.unsplash.com/photo-1676379827610-c380c52db0c6?q=80&w=800&auto=format&fit=crop',
+  red:    'https://images.unsplash.com/photo-1675625500632-2d276bd51920?q=80&w=800&auto=format&fit=crop',
+  blue:   'https://images.unsplash.com/photo-1706550631013-22740cac2b4c?q=80&w=800&auto=format&fit=crop',
+  orangeBg: 'https://images.unsplash.com/photo-1631542204051-7927ce32b94e?q=80&w=800&auto=format&fit=crop',
+  wall:   'https://images.unsplash.com/photo-1726133731560-7e69521c36b7?q=80&w=800&auto=format&fit=crop',
+  box:    'https://images.unsplash.com/photo-1631644181921-05566998c9ab?q=80&w=800&auto=format&fit=crop',
+  slide:  'https://images.unsplash.com/photo-1628182982016-e8c2216670f2?q=80&w=800&auto=format&fit=crop',
+};
+
+/* ---------------------------------------------------------------
+   SEED DATA
+--------------------------------------------------------------- */
+const CATEGORIES = [
+  { id:'men', name:'Men', slug:'men', image:IMG.box },
+  { id:'women', name:'Women', slug:'women', image:IMG.blue },
+  { id:'kids', name:'Kids', slug:'kids', image:IMG.wall },
+  { id:'running', name:'Running', slug:'running', image:IMG.orangeBg },
+];
+
+const PRODUCTS_SEED = [
+  { id:'p1', name:'BK Court Low', brand:'BK', category:'men', gender:'men', price:645000, comparePrice:null,
+    description:'A clean low-top silhouette built for everyday wear, with a premium leather-look upper.',
+    images:[IMG.white],
+    variants:[{color:'Black',size:'40',stock:8},{color:'Black',size:'41',stock:6},{color:'Black',size:'42',stock:5},{color:'White',size:'40',stock:4},{color:'White',size:'41',stock:7},{color:'White',size:'42',stock:3}],
+    newArrival:true, bestSeller:true, active:true, rating:4.6, reviewsCount:2 },
+  { id:'p2', name:'BK Runner Pro', brand:'BK', category:'running', gender:'men', price:745000, comparePrice:945000,
+    description:'Lightweight everyday runner with responsive cushioning for long-distance comfort.',
+    images:[IMG.orangeBg],
+    variants:[{color:'Black',size:'40',stock:6},{color:'Black',size:'41',stock:10},{color:'Grey',size:'41',stock:4},{color:'Grey',size:'42',stock:5},{color:'Grey',size:'43',stock:2}],
+    onSale:true, bestSeller:true, active:true, rating:4.8, reviewsCount:1 },
+  { id:'p3', name:'BK Street High', brand:'BK', category:'men', gender:'men', price:695000, comparePrice:null,
+    description:'High-top streetwear silhouette with reinforced ankle support and bold branding.',
+    images:[IMG.box],
+    variants:[{color:'Black',size:'41',stock:5},{color:'Black',size:'42',stock:7},{color:'Silver',size:'42',stock:3},{color:'Silver',size:'43',stock:0}],
+    newArrival:true, active:true, rating:4.4, reviewsCount:0 },
+  { id:'p4', name:'BK Flex Slide', brand:'BK', category:'women', gender:'women', price:295000, comparePrice:395000,
+    description:'Comfort slide for post-run recovery, with a soft molded footbed.',
+    images:[IMG.slide],
+    variants:[{color:'Brown',size:'36',stock:6},{color:'Brown',size:'37',stock:12},{color:'Black',size:'37',stock:9},{color:'Black',size:'38',stock:8}],
+    onSale:true, active:true, rating:4.5, reviewsCount:3 },
+  { id:'p5', name:'BK Aero Trainer', brand:'BK', category:'women', gender:'women', price:595000, comparePrice:null,
+    description:'Breathable knit trainer designed for studio workouts and all-day wear.',
+    images:[IMG.blue],
+    variants:[{color:'Blue',size:'36',stock:5},{color:'Blue',size:'37',stock:6},{color:'White',size:'37',stock:6},{color:'Silver',size:'38',stock:4}],
+    bestSeller:true, active:true, rating:4.7, reviewsCount:1 },
+  { id:'p6', name:'BK Junior Trail', brand:'BK', category:'kids', gender:'kids', price:395000, comparePrice:null,
+    description:'Durable trail shoe built for active kids, with extra grip and toe protection.',
+    images:[IMG.wall],
+    variants:[{color:'Black',size:'31',stock:4},{color:'Black',size:'32',stock:5},{color:'Grey',size:'33',stock:5}],
+    newArrival:true, active:true, rating:4.3, reviewsCount:0 },
+  { id:'p7', name:'BK Classic Sneaker', brand:'BK', category:'men', gender:'men', price:495000, comparePrice:null,
+    description:'The everyday staple — minimal, versatile, and built to last.',
+    images:[IMG.white],
+    variants:[{color:'White',size:'40',stock:8},{color:'White',size:'41',stock:11},{color:'White',size:'42',stock:9},{color:'Black',size:'41',stock:6},{color:'Black',size:'42',stock:5}],
+    bestSeller:true, active:true, rating:4.6, reviewsCount:4 },
+  { id:'p8', name:'BK Trail Flex', brand:'BK', category:'running', gender:'women', price:675000, comparePrice:825000,
+    description:'Off-road ready with an aggressive tread pattern and water-resistant upper.',
+    images:[IMG.orangeBg],
+    variants:[{color:'Grey',size:'37',stock:4},{color:'Grey',size:'38',stock:3},{color:'Black',size:'39',stock:0}],
+    onSale:true, active:true, rating:4.5, reviewsCount:2 },
+  { id:'p9', name:'BK Cloud Runner', brand:'BK', category:'running', gender:'men', price:795000, comparePrice:null,
+    description:'Max-cushion daily trainer built for long miles and quick recovery.',
+    images:[IMG.red],
+    variants:[{color:'Red',size:'41',stock:5},{color:'Red',size:'42',stock:6},{color:'Black',size:'42',stock:4},{color:'Black',size:'43',stock:3}],
+    newArrival:true, active:true, rating:4.7, reviewsCount:1 },
+  { id:'p10', name:'BK Pulse Trainer', brand:'BK', category:'women', gender:'women', price:545000, comparePrice:null,
+    description:'Cross-training shoe with a locked-down fit for studio and gym sessions.',
+    images:[IMG.blue],
+    variants:[{color:'Blue',size:'36',stock:6},{color:'Blue',size:'37',stock:5},{color:'Silver',size:'38',stock:4}],
+    bestSeller:true, active:true, rating:4.5, reviewsCount:2 },
+  { id:'p11', name:'BK Retro High', brand:'BK', category:'men', gender:'men', price:725000, comparePrice:895000,
+    description:'Retro-inspired high-top with a padded collar and vintage sole unit.',
+    images:[IMG.box],
+    variants:[{color:'Black',size:'41',stock:4},{color:'Black',size:'42',stock:5},{color:'White',size:'42',stock:3},{color:'White',size:'43',stock:2}],
+    onSale:true, active:true, rating:4.4, reviewsCount:1 },
+  { id:'p12', name:'BK Kids Sprint', brand:'BK', category:'kids', gender:'kids', price:345000, comparePrice:null,
+    description:'Lightweight kids running shoe with an easy pull-on fit for busy mornings.',
+    images:[IMG.red],
+    variants:[{color:'Red',size:'30',stock:5},{color:'Red',size:'31',stock:6},{color:'Black',size:'32',stock:4}],
+    newArrival:true, active:true, rating:4.2, reviewsCount:0 },
+  { id:'p13', name:'BK Summer Slide', brand:'BK', category:'women', gender:'women', price:245000, comparePrice:295000,
+    description:'Everyday slide sandal with a cushioned strap for warm-weather comfort.',
+    images:[IMG.slide],
+    variants:[{color:'Brown',size:'36',stock:7},{color:'Brown',size:'37',stock:5},{color:'Black',size:'38',stock:6}],
+    onSale:true, active:true, rating:4.3, reviewsCount:1 },
+  { id:'p14', name:'BK Street Low', brand:'BK', category:'men', gender:'men', price:475000, comparePrice:625000,
+    description:'Low-profile casual sneaker that pairs with everything from denim to tailoring.',
+    images:[IMG.wall],
+    variants:[{color:'Black',size:'40',stock:6},{color:'Black',size:'41',stock:7},{color:'Grey',size:'42',stock:4}],
+    onSale:true, bestSeller:true, active:true, rating:4.6, reviewsCount:3 },
+];
+
+const BANNERS = [
+  { id:'b1', title:'STEP INTO SILVER.', subtitle:'NEW COLLECTION', description:'Premium footwear engineered for every step you take.', image:IMG.white, buttonText:'Shop New In', buttonLink:'#/shop' },
+  { id:'b2', title:'UP TO 30% OFF', subtitle:'LIMITED TIME', description:'Selected styles, while stocks last.', image:IMG.red, buttonText:'Shop The Sale', buttonLink:'#/shop?sale=1' },
+];
+
+const REVIEWS_SEED = {
+  p1: [ {customerName:'Ahmed', rating:5, comment:'Super comfortable and true to size.', verified:true}, {customerName:'Sara', rating:4, comment:'Great look, runs slightly narrow.', verified:true} ],
+  p2: [ {customerName:'Youssef', rating:5, comment:'Best running shoe I have owned.', verified:true} ],
+  p4: [ {customerName:'Nour', rating:4, comment:'Comfy for everyday use.', verified:true}, {customerName:'Laila', rating:5, comment:'Perfect for the gym.', verified:false}, {customerName:'Omar', rating:4, comment:'Good value.', verified:true} ],
+  p5: [ {customerName:'Mona', rating:5, comment:'Lightweight and breathable.', verified:true} ],
+  p7: [ {customerName:'Khaled', rating:5, comment:'My go-to everyday sneaker now.', verified:true}, {customerName:'Dina', rating:4, comment:'Solid quality for the price.', verified:true}, {customerName:'Tarek', rating:5, comment:'Exactly as pictured.', verified:false}, {customerName:'Heba', rating:4.5, comment:'Very comfortable.', verified:true} ],
+  p8: [ {customerName:'Karim', rating:5, comment:'Handles wet trails really well.', verified:true}, {customerName:'Salma', rating:4, comment:'Great grip.', verified:true} ],
+  p9: [ {customerName:'Bilal', rating:5, comment:'Super plush ride, love the cushioning.', verified:true} ],
+  p10: [ {customerName:'Rana', rating:4, comment:'Great for HIIT classes.', verified:true}, {customerName:'Yara', rating:5, comment:'Fits true to size and very stable.', verified:true} ],
+  p11: [ {customerName:'Hassan', rating:4, comment:'Love the retro look.', verified:false} ],
+  p13: [ {customerName:'Farah', rating:4, comment:'Comfortable for daily wear around the house.', verified:true} ],
+  p14: [ {customerName:'Zein', rating:5, comment:'Goes with everything in my closet.', verified:true}, {customerName:'Nada', rating:4, comment:'Great everyday sneaker.', verified:true} ],
+};
+
+/* ---------------------------------------------------------------
+   LOCAL "DATABASE" — products/stock persisted in localStorage so
+   the demo behaves consistently across page reloads in this browser.
+--------------------------------------------------------------- */
+function loadProductsState(){
+  const saved = localStorage.getItem('bk_products_state');
+  if(saved){
+    try{
+      const overrides = JSON.parse(saved);
+      return PRODUCTS_SEED.map(p => overrides[p.id] ? { ...p, variants: overrides[p.id] } : { ...p });
+    }catch(e){}
+  }
+  return PRODUCTS_SEED.map(p => ({ ...p }));
+}
+function saveProductsState(products){
+  const overrides = {};
+  products.forEach(p => { overrides[p.id] = p.variants; });
+  localStorage.setItem('bk_products_state', JSON.stringify(overrides));
+}
+let PRODUCTS = loadProductsState();
+
+/* ---------------------------------------------------------------
+   STATE
+--------------------------------------------------------------- */
+let currentUser = JSON.parse(localStorage.getItem('bk_session') || 'null');
+let cart = JSON.parse(localStorage.getItem('bk_cart') || '[]');
+let wishlistIds = new Set(JSON.parse(localStorage.getItem('bk_wishlist') || '[]'));
+let orders = JSON.parse(localStorage.getItem('bk_orders') || '[]');
+let extraReviews = JSON.parse(localStorage.getItem('bk_reviews') || '{}');
+let orderCounter = Number(localStorage.getItem('bk_order_counter') || '100000');
+
+function fmtPrice(n){
+  n = Number(n||0);
+  const s = n.toLocaleString(undefined,{maximumFractionDigits:0});
+  return SETTINGS.currencyPosition === 'before' ? `${SETTINGS.currencySymbol}${s}` : `${s} ${SETTINGS.currencySymbol}`;
+}
+function toast(msg, type='default'){
+  const root = document.getElementById('toast-root');
+  const el = document.createElement('div');
+  const colors = { default:'bg-bk-black', success:'bg-green-700', error:'bg-red-600' };
+  el.className = `toast-enter ${colors[type]||colors.default} text-white text-sm font-medium px-4 py-3 shadow-lg max-w-xs`;
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 2800);
+}
+function saveCart(){ localStorage.setItem('bk_cart', JSON.stringify(cart)); updateHeaderBadges(); }
+function saveWishlist(){ localStorage.setItem('bk_wishlist', JSON.stringify([...wishlistIds])); updateHeaderBadges(); }
+function saveOrders(){ localStorage.setItem('bk_orders', JSON.stringify(orders)); }
+function saveSession(){ localStorage.setItem('bk_session', JSON.stringify(currentUser)); }
+function updateHeaderBadges(){
+  const cc = cart.reduce((s,i)=>s+i.qty,0);
+  const cEl = document.getElementById('cart-count');
+  cEl.textContent = cc; cEl.classList.toggle('hidden', cc===0);
+  const wc = wishlistIds.size;
+  const wEl = document.getElementById('wishlist-count');
+  wEl.textContent = wc; wEl.classList.toggle('hidden', wc===0);
+}
+
+/* ---------------------------------------------------------------
+   DATA HELPERS
+--------------------------------------------------------------- */
+function getProduct(id){ return PRODUCTS.find(p=>p.id===id) || null; }
+function stockFor(product, color, size){
+  if(!product.variants || !product.variants.length) return 999;
+  const v = product.variants.find(v=>v.color===color && v.size===size);
+  return v ? Number(v.stock||0) : 0;
+}
+function totalStock(product){
+  if(!product.variants || !product.variants.length) return 999;
+  return product.variants.reduce((s,v)=>s+Number(v.stock||0),0);
+}
+function getReviews(productId){
+  const seed = REVIEWS_SEED[productId] || [];
+  const extra = extraReviews[productId] || [];
+  return [...seed, ...extra];
+}
+function addReview(productId, data){
+  if(!extraReviews[productId]) extraReviews[productId] = [];
+  extraReviews[productId].push({ ...data, verified:false });
+  localStorage.setItem('bk_reviews', JSON.stringify(extraReviews));
+}
+function subscribeNewsletter(email){
+  const list = JSON.parse(localStorage.getItem('bk_newsletter') || '[]');
+  list.push({ email, at: new Date().toISOString() });
+  localStorage.setItem('bk_newsletter', JSON.stringify(list));
+}
+
+function nextOrderNumber(){
+  orderCounter += 1;
+  localStorage.setItem('bk_order_counter', String(orderCounter));
+  return `BK-${orderCounter}`;
+}
+
+// Places the order locally: re-validates stock against the local "DB" and
+// decrements it — same shape of logic a real backend transaction would run.
+function placeOrder(cartItems, customer, paymentMethod, couponCode){
+  for(const ci of cartItems){
+    const p = getProduct(ci.productId);
+    if(!p) throw new Error(`Product no longer available: ${ci.name}`);
+    if(p.variants && p.variants.length){
+      const v = p.variants.find(v=>v.color===ci.color && v.size===ci.size);
+      if(!v) throw new Error(`Variant unavailable: ${ci.name}`);
+      if(Number(v.stock||0) < ci.qty) throw new Error(`Not enough stock for ${ci.name} (${ci.color}/${ci.size})`);
+    }
+  }
+
+  let subtotal = 0;
+  const items = cartItems.map(ci=>{
+    const p = getProduct(ci.productId);
+    let price = Number(p.price||0);
+    if(p.variants && p.variants.length){
+      const vi = p.variants.findIndex(v=>v.color===ci.color && v.size===ci.size);
+      if(p.variants[vi].price) price = Number(p.variants[vi].price);
+      p.variants[vi] = { ...p.variants[vi], stock: Number(p.variants[vi].stock) - ci.qty };
+    }
+    subtotal += price * ci.qty;
+    return { productId: ci.productId, name: p.name, image:(p.images&&p.images[0])||PLACEHOLDER, color: ci.color, size: ci.size, price, qty: ci.qty };
+  });
+  saveProductsState(PRODUCTS);
+
+  let discount = 0;
+  if(couponCode === 'BK10') discount = subtotal * 0.10;
+
+  const shipping = subtotal >= SETTINGS.freeShippingThreshold ? 0 : SETTINGS.shippingFee;
+  const total = Math.max(0, subtotal - discount) + shipping;
+  const orderNumber = nextOrderNumber();
+
+  const order = {
+    id: orderNumber, orderNumber, customerEmail: currentUser ? currentUser.email : customer.email,
+    customer, items, subtotal, discount, shipping, total, paymentMethod,
+    couponCode: couponCode||null, status:'pending', createdAt: new Date().toISOString(),
+  };
+  orders.push(order);
+  saveOrders();
+  return { orderId: order.id, orderNumber, total };
+}
+
+function trackOrder(orderNumber, phoneOrEmail){
+  const o = orders.find(o=>o.orderNumber === orderNumber.trim());
+  if(!o) return null;
+  const match = o.customer && (o.customer.phone === phoneOrEmail.trim() || o.customer.email === phoneOrEmail.trim());
+  return match ? o : 'FORBIDDEN';
+}
+function getMyOrders(){
+  if(!currentUser) return [];
+  return orders.filter(o=>o.customerEmail === currentUser.email).sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+}
+
+/* ---------------------------------------------------------------
+   LOCAL AUTH (demo only — no real security, browser-local)
+--------------------------------------------------------------- */
+function signUpUser(name, email, password){
+  const users = JSON.parse(localStorage.getItem('bk_users') || '[]');
+  if(users.find(u=>u.email===email)) throw new Error('An account with this email already exists.');
+  users.push({ name, email, password });
+  localStorage.setItem('bk_users', JSON.stringify(users));
+  currentUser = { name, email }; saveSession();
+}
+function signInUser(email, password){
+  const users = JSON.parse(localStorage.getItem('bk_users') || '[]');
+  const u = users.find(u=>u.email===email && u.password===password);
+  if(!u) throw new Error('Incorrect email or password.');
+  currentUser = { name: u.name, email: u.email }; saveSession();
+}
+function signOutUser(){ currentUser = null; saveSession(); }
+
+/* ---------------------------------------------------------------
+   UI HELPERS
+--------------------------------------------------------------- */
+function badgeColor(badge){
+  if(badge==='OUT OF STOCK') return 'bg-bk-gray text-white';
+  return 'bg-bk-black text-white';
+}
+function productBadge(p){
+  if(totalStock(p) <= 0) return 'OUT OF STOCK';
+  if(p.onSale && p.comparePrice) return 'SALE';
+  if(p.bestSeller) return 'BEST SELLER';
+  if(p.newArrival) return 'NEW';
+  return null;
+}
+function ratingStars(r){
+  const full = Math.round(r||0);
+  return '★'.repeat(full) + '☆'.repeat(5-full);
+}
+function productCard(p){
+  const img = (p.images && p.images[0]) || PLACEHOLDER;
+  const badge = productBadge(p);
+  const discount = (p.comparePrice && p.comparePrice > p.price) ? Math.round((1-p.price/p.comparePrice)*100) : null;
+  const wished = wishlistIds.has(p.id);
+  return `
+  <a href="#/product/${p.id}" class="group block">
+    <div class="relative h-56 sm:h-64 bg-bk-offwhite overflow-hidden mb-3">
+      <img src="${img}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+      ${badge ? `<span class="absolute top-3 left-3 text-[10px] font-bold tracking-wide px-2 py-1 ${badgeColor(badge)}">${badge}</span>` : ''}
+      ${discount ? `<span class="absolute top-3 right-3 text-[10px] font-bold tracking-wide px-2 py-1 bg-bk-black text-white">-${discount}%</span>` :
+        `<button data-wish="${p.id}" class="wish-btn absolute top-3 right-3 w-8 h-8 bg-white/90 flex items-center justify-center hover:bg-bk-black hover:text-white transition-colors ${wished?'text-bk-silverdark':''}" aria-label="Add to wishlist">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="${wished?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.35-9.5-8.5C.7 8.9 2.3 5 6 5c2 0 3.3 1 4 2 0.7-1 2-2 4-2 3.7 0 5.3 3.9 3.5 7.5C19 16.65 12 21 12 21Z"/></svg>
+        </button>`}
+    </div>
+    <p class="text-bk-gray text-xs font-semibold tracking-wide mb-1">${escapeHtml((p.brand||'BK').toUpperCase())}</p>
+    <p class="text-sm font-semibold mb-1 truncate">${escapeHtml(p.name)}</p>
+    <div class="flex items-center gap-2">
+      <p class="text-sm font-bold">${fmtPrice(p.price)}</p>
+      ${discount ? `<p class="text-xs text-bk-gray line-through">${fmtPrice(p.comparePrice)}</p>` : ''}
+    </div>
+  </a>`;
+}
+function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function qs(paramStr){ return Object.fromEntries(new URLSearchParams(paramStr)); }
+function skeletonGrid(n=8){ return `<div class="grid grid-cols-2 md:grid-cols-4 gap-6">${Array(n).fill('<div><div class="skel h-56 sm:h-64 mb-3"></div><div class="skel h-3 w-2/3 mb-2"></div><div class="skel h-3 w-1/3"></div></div>').join('')}</div>`; }
+function emptyRow(msg){ return `<p class="text-bk-gray text-sm">${msg}</p>`; }
+
+document.body.addEventListener('click', (e)=>{
+  const wb = e.target.closest('.wish-btn');
+  if(wb){
+    e.preventDefault();
+    const id = wb.dataset.wish;
+    if(wishlistIds.has(id)) wishlistIds.delete(id); else wishlistIds.add(id);
+    saveWishlist();
+    render();
+  }
+});
+
+/* ---------------------------------------------------------------
+   ROUTES
+--------------------------------------------------------------- */
+const app_ = document.getElementById('app');
+
+function renderHome(){
+  app_.innerHTML = `<div class="fade-in">
+    <section id="hero-slot"><div class="skel h-[420px] md:h-[560px]"></div></section>
+    <section class="border-b border-black/5"><div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-sm">
+      <div class="flex items-center gap-3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="1.6"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><div><p class="font-semibold">Free shipping</p><p class="text-bk-gray text-xs">Over ${fmtPrice(SETTINGS.freeShippingThreshold)}</p></div></div>
+      <div class="flex items-center gap-3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="1.6"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg><div><p class="font-semibold">Easy returns</p><p class="text-bk-gray text-xs">14-day hassle-free</p></div></div>
+      <div class="flex items-center gap-3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="1.6"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><div><p class="font-semibold">Cash on delivery</p><p class="text-bk-gray text-xs">Pay when it arrives</p></div></div>
+      <div class="flex items-center gap-3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><div><p class="font-semibold">Order tracking</p><p class="text-bk-gray text-xs">Follow every step</p></div></div>
+    </div></section>
+    <section class="max-w-7xl mx-auto px-4 py-16">
+      <div class="flex items-end justify-between mb-8"><h2 class="font-display text-3xl">SHOP BY CATEGORY</h2></div>
+      <div id="cat-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">${skeletonGrid(4)}</div>
+    </section>
+    <section class="max-w-7xl mx-auto px-4 py-16">
+      <div class="flex items-end justify-between mb-8"><div><p class="text-bk-silverdark text-xs font-bold tracking-[0.2em] mb-2">JUST DROPPED</p><h2 class="font-display text-3xl">NEW ARRIVALS</h2></div><a href="#/shop?filter=new" class="text-sm font-semibold text-bk-silverdark hover:underline">View all →</a></div>
+      <div id="new-grid">${skeletonGrid()}</div>
+    </section>
+    <section class="bg-bk-offwhite"><div class="max-w-7xl mx-auto px-4 py-16">
+      <div class="flex items-end justify-between mb-8"><h2 class="font-display text-3xl">BEST SELLERS</h2><a href="#/shop?filter=bestseller" class="text-sm font-semibold text-bk-silverdark hover:underline">View all →</a></div>
+      <div id="best-grid">${skeletonGrid()}</div>
+    </div></section>
+    <section class="max-w-7xl mx-auto px-4 py-16">
+      <div class="flex items-end justify-between mb-8"><div><p class="text-bk-silverdark text-xs font-bold tracking-[0.2em] mb-2">UP TO 30% OFF</p><h2 class="font-display text-3xl">SALE</h2></div><a href="#/shop?sale=1" class="text-sm font-semibold text-bk-silverdark hover:underline">Shop the sale →</a></div>
+      <div id="sale-grid">${skeletonGrid()}</div>
+    </section>
+    <section class="bg-bk-black text-white"><div class="max-w-7xl mx-auto px-4 py-16 grid md:grid-cols-3 gap-8 items-center">
+      <div class="md:col-span-1"><p class="text-bk-silver text-xs font-bold tracking-[0.2em] mb-3">BK CLUB</p><h2 class="font-display text-3xl leading-tight mb-4">EVERY STEP<br>EARNS YOU MORE.</h2><p class="text-white/60 text-sm mb-6">Create an account, track your orders, and be first to know about new drops.</p><a href="#/account" class="bg-white text-bk-black font-bold text-sm tracking-wide px-6 py-3 inline-block hover:bg-bk-silver transition-colors">JOIN BK CLUB</a></div>
+      <div class="md:col-span-2 grid grid-cols-3 gap-4">
+        <div class="border border-white/15 p-6"><p class="font-display text-3xl text-bk-silver mb-2">1</p><p class="font-semibold text-sm mb-1">Shop</p><p class="text-white/50 text-xs">Browse new drops</p></div>
+        <div class="border border-white/15 p-6"><p class="font-display text-3xl text-bk-silver mb-2">2</p><p class="font-semibold text-sm mb-1">Track</p><p class="text-white/50 text-xs">Follow your order live</p></div>
+        <div class="border border-white/15 p-6"><p class="font-display text-3xl text-bk-silver mb-2">3</p><p class="font-semibold text-sm mb-1">Repeat</p><p class="text-white/50 text-xs">Save your favorites</p></div>
+      </div>
+    </div></section>
+  </div>`;
+
+  const heroSlot = document.getElementById('hero-slot');
+  let i = 0;
+  const renderSlide = ()=>{
+    const s = BANNERS[i];
+    heroSlot.innerHTML = `<div class="relative bg-bk-black text-white overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 grid md:grid-cols-2 items-center min-h-[420px] md:min-h-[560px]">
+        <div class="py-14 md:py-0 relative z-10">
+          <p class="text-bk-silver text-xs font-bold tracking-[0.25em] mb-5">${escapeHtml(s.subtitle||'')}</p>
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl leading-[0.95] mb-6">${escapeHtml(s.title||'')}</h1>
+          <p class="text-white/60 text-base mb-8 max-w-sm">${escapeHtml(s.description||'')}</p>
+          <a href="${s.buttonLink||'#/shop'}" class="bg-white text-bk-black font-bold text-sm tracking-wide px-7 py-4 hover:bg-bk-silver transition-colors inline-block">${escapeHtml((s.buttonText||'Shop Now').toUpperCase())}</a>
+          <div class="flex gap-2 mt-10">${BANNERS.map((_,idx)=>`<span class="w-8 h-1 ${idx===i?'bg-bk-silver':'bg-white/20'}"></span>`).join('')}</div>
+        </div>
+        <div class="relative h-[280px] md:h-[560px] duo-dark"><img src="${s.image||PLACEHOLDER}" alt="${escapeHtml(s.title||'')}" class="w-full h-full object-cover duo"></div>
+      </div>
+    </div>`;
+  };
+  renderSlide();
+  setInterval(()=>{ i=(i+1)%BANNERS.length; renderSlide(); }, 5000);
+
+  document.getElementById('cat-grid').innerHTML = CATEGORIES.slice(0,4).map(c=>`
+    <a href="#/shop?category=${encodeURIComponent(c.slug)}" class="group relative h-64 overflow-hidden bg-bk-offwhite block">
+      <img src="${c.image}" class="w-full h-full object-cover duo group-hover:scale-105 transition-transform duration-500" alt="${escapeHtml(c.name)}">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+      <div class="absolute bottom-4 left-4 text-white"><p class="font-display text-xl">${escapeHtml(c.name.toUpperCase())}</p><p class="text-xs text-white/70">Shop now</p></div>
+    </a>`).join('');
+
+  const newArr = PRODUCTS.filter(p=>p.newArrival).slice(0,4);
+  const best = PRODUCTS.filter(p=>p.bestSeller).slice(0,4);
+  const sale = PRODUCTS.filter(p=>p.onSale && p.comparePrice>p.price).slice(0,4);
+  document.getElementById('new-grid').innerHTML = newArr.length ? `<div class="grid grid-cols-2 md:grid-cols-4 gap-6">${newArr.map(productCard).join('')}</div>` : emptyRow('No new arrivals yet.');
+  document.getElementById('best-grid').innerHTML = best.length ? `<div class="grid grid-cols-2 md:grid-cols-4 gap-6">${best.map(productCard).join('')}</div>` : emptyRow('No best sellers yet.');
+  document.getElementById('sale-grid').innerHTML = sale.length ? `<div class="grid grid-cols-2 md:grid-cols-4 gap-6">${sale.map(productCard).join('')}</div>` : emptyRow('No active sale items.');
+}
+
+function renderShop(params){
+  app_.innerHTML = `<div class="fade-in max-w-7xl mx-auto px-4 py-10">
+    <h1 class="font-display text-3xl mb-6">SHOP ALL</h1>
+    <div class="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-8">
+      <aside class="space-y-6" id="filters"></aside>
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <p id="result-count" class="text-sm text-bk-gray"></p>
+          <select id="sort-select" class="border border-black/10 text-sm px-3 py-2">
+            <option value="newest">Newest</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+        <div id="shop-grid">${skeletonGrid(8)}</div>
+      </div>
+    </div>
+  </div>`;
+
+  const brands = [...new Set(PRODUCTS.map(p=>p.brand).filter(Boolean))];
+  const sizes = [...new Set(PRODUCTS.flatMap(p=>(p.variants||[]).map(v=>v.size)))].sort((a,b)=>a-b);
+
+  const state = {
+    category: params.category||'', gender: params.gender||'', brand: params.brand||'',
+    size: params.size||'', sale: params.sale==='1', sort: 'newest', q: params.q||''
+  };
+
+  document.getElementById('filters').innerHTML = `
+    <div>
+      <p class="font-semibold text-sm mb-3">CATEGORY</p>
+      <div class="space-y-2 text-sm">
+        <label class="flex items-center gap-2"><input type="radio" name="f-cat" value="" ${!state.category?'checked':''}> All</label>
+        ${CATEGORIES.map(c=>`<label class="flex items-center gap-2"><input type="radio" name="f-cat" value="${c.slug}" ${state.category===c.slug?'checked':''}> ${escapeHtml(c.name)}</label>`).join('')}
+      </div>
+    </div>
+    <div>
+      <p class="font-semibold text-sm mb-3">GENDER</p>
+      <div class="space-y-2 text-sm">
+        <label class="flex items-center gap-2"><input type="radio" name="f-gender" value="" ${!state.gender?'checked':''}> All</label>
+        ${['men','women','kids'].map(g=>`<label class="flex items-center gap-2"><input type="radio" name="f-gender" value="${g}" ${state.gender===g?'checked':''}> ${g[0].toUpperCase()+g.slice(1)}</label>`).join('')}
+      </div>
+    </div>
+    ${sizes.length?`<div><p class="font-semibold text-sm mb-3">SIZE</p><div class="flex flex-wrap gap-2">
+      ${sizes.map(s=>`<button data-size="${s}" class="size-chip border text-xs px-3 py-2 ${state.size==String(s)?'bg-bk-black text-white border-bk-black':'border-black/15'}">${s}</button>`).join('')}
+    </div></div>`:''}
+    <div><label class="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="f-sale" ${state.sale?'checked':''}> Sale only</label></div>
+  `;
+
+  function applyAndRender(){
+    let list = PRODUCTS.filter(p=>{
+      if(state.category && p.category !== state.category) return false;
+      if(state.gender && p.gender !== state.gender) return false;
+      if(state.size && !(p.variants||[]).map(v=>String(v.size)).includes(state.size)) return false;
+      if(state.sale && !(p.onSale && p.comparePrice > p.price)) return false;
+      if(state.q && !(p.name||'').toLowerCase().includes(state.q.toLowerCase())) return false;
+      return true;
+    });
+    if(state.sort==='price-asc') list.sort((a,b)=>a.price-b.price);
+    else if(state.sort==='price-desc') list.sort((a,b)=>b.price-a.price);
+
+    document.getElementById('result-count').textContent = `${list.length} product${list.length!==1?'s':''}`;
+    document.getElementById('shop-grid').innerHTML = list.length
+      ? `<div class="grid grid-cols-2 md:grid-cols-3 gap-6">${list.map(productCard).join('')}</div>`
+      : `<div class="py-20 text-center text-bk-gray"><p class="font-display text-xl mb-2">NO PRODUCTS FOUND</p><p class="text-sm">Try adjusting your filters.</p></div>`;
+  }
+
+  document.getElementById('filters').addEventListener('change', (e)=>{
+    if(e.target.name==='f-cat') state.category = e.target.value;
+    if(e.target.name==='f-gender') state.gender = e.target.value;
+    if(e.target.id==='f-sale') state.sale = e.target.checked;
+    applyAndRender();
+  });
+  document.getElementById('filters').addEventListener('click', (e)=>{
+    const chip = e.target.closest('.size-chip');
+    if(chip){ state.size = state.size===chip.dataset.size ? '' : chip.dataset.size;
+      [...document.querySelectorAll('.size-chip')].forEach(c=>c.classList.remove('bg-bk-black','text-white','border-bk-black'));
+      if(state.size) chip.classList.add('bg-bk-black','text-white','border-bk-black');
+      applyAndRender();
+    }
+  });
+  document.getElementById('sort-select').addEventListener('change', (e)=>{ state.sort = e.target.value; applyAndRender(); });
+
+  applyAndRender();
+}
+
+function renderProduct(id){
+  const p = getProduct(id);
+  if(!p){ app_.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-20 text-center"><p class="font-display text-2xl mb-3">PRODUCT NOT FOUND</p><a href="#/shop" class="text-bk-silverdark font-semibold">Back to shop →</a></div>`; return; }
+
+  const colors = p.variants ? [...new Set(p.variants.map(v=>v.color))] : [];
+  const sizes = p.variants ? [...new Set(p.variants.map(v=>v.size))] : [];
+  const images = (p.images && p.images.length) ? p.images : [PLACEHOLDER];
+  const discount = (p.comparePrice && p.comparePrice > p.price) ? Math.round((1-p.price/p.comparePrice)*100) : null;
+  const wished = wishlistIds.has(p.id);
+
+  app_.innerHTML = `<div class="fade-in max-w-7xl mx-auto px-4 py-10">
+    <div class="text-xs text-bk-gray mb-6"><a href="#/shop" class="hover:text-bk-black">Shop</a> / ${escapeHtml(p.name)}</div>
+    <div class="grid md:grid-cols-2 gap-10">
+      <div>
+        <div class="relative h-[380px] md:h-[520px] bg-bk-offwhite overflow-hidden mb-3">
+          <img id="main-img" src="${images[0]}" class="w-full h-full object-cover" alt="${escapeHtml(p.name)}">
+          ${discount?`<span class="absolute top-4 left-4 text-xs font-bold px-2 py-1 bg-bk-black text-white">-${discount}%</span>`:''}
+        </div>
+      </div>
+      <div>
+        <p class="text-bk-gray text-xs font-semibold tracking-wide mb-2">${escapeHtml((p.brand||'BK').toUpperCase())}</p>
+        <h1 class="font-display text-3xl mb-2">${escapeHtml(p.name)}</h1>
+        <p class="text-sm text-bk-silverdark mb-3">${ratingStars(p.rating)} <span class="text-bk-gray">(${getReviews(p.id).length} reviews)</span></p>
+        <div class="flex items-center gap-3 mb-5">
+          <p class="text-2xl font-bold">${fmtPrice(p.price)}</p>
+          ${discount?`<p class="text-base text-bk-gray line-through">${fmtPrice(p.comparePrice)}</p>`:''}
+        </div>
+        ${p.description?`<p class="text-sm text-bk-gray mb-6 leading-relaxed">${escapeHtml(p.description)}</p>`:''}
+
+        ${colors.length?`<div class="mb-6"><p class="text-sm font-semibold mb-2">Color</p><div class="flex flex-wrap gap-2" id="color-picker">
+          ${colors.map((c,idx)=>`<button data-color="${escapeHtml(c)}" class="color-chip border text-xs px-3 py-2 ${idx===0?'bg-bk-black text-white border-bk-black':'border-black/15'}">${escapeHtml(c)}</button>`).join('')}
+        </div></div>`:''}
+
+        ${sizes.length?`<div class="mb-6"><p class="text-sm font-semibold mb-2">Size</p><div class="flex flex-wrap gap-2" id="size-picker">
+          ${sizes.map((s)=>`<button data-size="${s}" class="size-chip border text-xs px-3 py-2 border-black/15 min-w-[44px]">${s}</button>`).join('')}
+        </div><p id="stock-note" class="text-xs text-bk-gray mt-2"></p></div>`:''}
+
+        <div class="flex items-center gap-3 mb-6">
+          <div class="flex items-center border border-black/15">
+            <button id="qty-dec" class="w-10 h-11 hover:bg-bk-offwhite">−</button>
+            <input id="qty-input" value="1" class="w-12 text-center border-x border-black/15 h-11 text-sm">
+            <button id="qty-inc" class="w-10 h-11 hover:bg-bk-offwhite">+</button>
+          </div>
+          <button id="add-cart-btn" class="flex-1 bg-bk-black text-white font-bold text-sm tracking-wide py-3 hover:bg-bk-silverdark transition-colors">ADD TO CART</button>
+          <button id="wish-toggle" class="w-11 h-11 border border-black/15 flex items-center justify-center hover:border-bk-black ${wished?'text-bk-silverdark border-bk-black':''}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="${wished?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.35-9.5-8.5C.7 8.9 2.3 5 6 5c2 0 3.3 1 4 2 0.7-1 2-2 4-2 3.7 0 5.3 3.9 3.5 7.5C19 16.65 12 21 12 21Z"/></svg>
+          </button>
+        </div>
+        <button id="buy-now-btn" class="w-full border border-bk-black font-bold text-sm tracking-wide py-3 hover:bg-bk-black hover:text-white transition-colors mb-8">BUY NOW</button>
+
+        <div id="reviews-slot" class="border-t border-black/10 pt-6"></div>
+      </div>
+    </div>
+    <div id="related-slot" class="mt-16"></div>
+  </div>`;
+
+  let selColor = colors[0]||null, selSize = null;
+
+  app_.querySelectorAll('.color-chip').forEach(b=>b.addEventListener('click',()=>{
+    selColor = b.dataset.color;
+    app_.querySelectorAll('.color-chip').forEach(x=>x.classList.remove('bg-bk-black','text-white','border-bk-black'));
+    b.classList.add('bg-bk-black','text-white','border-bk-black');
+    updateStockNote();
+  }));
+  app_.querySelectorAll('.size-chip').forEach(b=>b.addEventListener('click',()=>{
+    selSize = b.dataset.size;
+    app_.querySelectorAll('.size-chip').forEach(x=>x.classList.remove('bg-bk-black','text-white','border-bk-black'));
+    b.classList.add('bg-bk-black','text-white','border-bk-black');
+    updateStockNote();
+  }));
+  function updateStockNote(){
+    const note = document.getElementById('stock-note');
+    if(!note || !selSize) return;
+    const st = stockFor(p, selColor, selSize);
+    note.textContent = st<=0 ? 'Out of stock for this option' : (st<=SETTINGS.lowStockThreshold ? `Only ${st} left in stock` : '');
+    note.className = 'text-xs mt-2 ' + (st<=0?'text-red-600':'text-bk-gray');
+  }
+  document.getElementById('qty-dec')?.addEventListener('click',()=>{ const i=document.getElementById('qty-input'); i.value=Math.max(1,Number(i.value)-1); });
+  document.getElementById('qty-inc')?.addEventListener('click',()=>{ const i=document.getElementById('qty-input'); i.value=Number(i.value)+1; });
+
+  document.getElementById('wish-toggle').addEventListener('click', ()=>{
+    if(wishlistIds.has(p.id)) wishlistIds.delete(p.id); else wishlistIds.add(p.id);
+    saveWishlist(); renderProduct(id);
+  });
+
+  function addToCart(redirect){
+    if(sizes.length && !selSize){ toast('Please select a size', 'error'); return; }
+    const qty = Number(document.getElementById('qty-input').value||1);
+    const st = sizes.length ? stockFor(p, selColor, selSize) : 999;
+    if(st <= 0){ toast('This option is out of stock', 'error'); return; }
+    if(qty > st){ toast(`Only ${st} in stock`, 'error'); return; }
+    const key = `${p.id}__${selColor}__${selSize}`;
+    const existing = cart.find(i=>i.key===key);
+    if(existing) existing.qty += qty;
+    else cart.push({ key, productId:p.id, name:p.name, image: images[0], price:p.price, color:selColor, size:selSize, qty });
+    saveCart();
+    toast('Added to cart', 'success');
+    if(redirect) location.hash = '#/cart';
+  }
+  document.getElementById('add-cart-btn').addEventListener('click', ()=>addToCart(false));
+  document.getElementById('buy-now-btn').addEventListener('click', ()=>addToCart(true));
+
+  const revs = getReviews(p.id);
+  const slot = document.getElementById('reviews-slot');
+  slot.innerHTML = `<p class="font-semibold text-sm mb-4">CUSTOMER REVIEWS ${revs.length?`(${revs.length})`:''}</p>
+    ${revs.length ? revs.map(r=>`<div class="mb-4 pb-4 border-b border-black/5">
+      <div class="flex items-center gap-2 mb-1"><span class="text-bk-silverdark text-sm">${ratingStars(r.rating)}</span>${r.verified?'<span class="text-[10px] bg-bk-offwhite px-2 py-0.5 text-bk-gray">Verified Purchase</span>':''}</div>
+      <p class="text-sm font-semibold mb-1">${escapeHtml(r.customerName||'Customer')}</p>
+      <p class="text-sm text-bk-gray">${escapeHtml(r.comment||'')}</p>
+    </div>`).join('') : `<p class="text-sm text-bk-gray mb-4">No reviews yet. Be the first to review this product.</p>`}
+    <button id="write-review-btn" class="text-sm font-semibold text-bk-silverdark hover:underline">Write a review →</button>
+    <div id="review-form-slot"></div>`;
+  document.getElementById('write-review-btn').addEventListener('click', ()=>{
+    document.getElementById('review-form-slot').innerHTML = `<form id="review-form" class="mt-4 space-y-3 bg-bk-offwhite p-4">
+      <div><label class="text-xs font-semibold">Your name</label><input required name="name" class="w-full border border-black/15 px-3 py-2 text-sm mt-1"></div>
+      <div><label class="text-xs font-semibold">Rating</label><select name="rating" class="w-full border border-black/15 px-3 py-2 text-sm mt-1">${[5,4,3,2,1].map(n=>`<option value="${n}">${n} star${n>1?'s':''}</option>`).join('')}</select></div>
+      <div><label class="text-xs font-semibold">Comment</label><textarea required name="comment" rows="3" class="w-full border border-black/15 px-3 py-2 text-sm mt-1"></textarea></div>
+      <button class="bg-bk-black text-white text-sm font-bold px-5 py-2.5">SUBMIT REVIEW</button>
+    </form>`;
+    document.getElementById('review-form').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      addReview(p.id, { customerName: fd.get('name'), rating: Number(fd.get('rating')), comment: fd.get('comment') });
+      toast('Thanks for your review!', 'success');
+      renderProduct(id);
+    });
+  });
+
+  const related = PRODUCTS.filter(x=>x.id!==p.id && x.category===p.category).slice(0,4);
+  if(related.length){
+    document.getElementById('related-slot').innerHTML = `<h3 class="font-display text-2xl mb-6">YOU MAY ALSO LIKE</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-6">${related.map(productCard).join('')}</div>`;
+  }
+}
+
+function renderCart(){
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const shipping = subtotal >= SETTINGS.freeShippingThreshold ? 0 : SETTINGS.shippingFee;
+  app_.innerHTML = `<div class="fade-in max-w-5xl mx-auto px-4 py-10">
+    <h1 class="font-display text-3xl mb-8">YOUR CART</h1>
+    ${cart.length===0 ? `<div class="py-20 text-center"><p class="font-display text-xl mb-3">YOUR CART IS EMPTY</p><a href="#/shop" class="bg-bk-black text-white font-bold text-sm px-6 py-3 inline-block hover:bg-bk-silverdark transition-colors">START SHOPPING</a></div>` : `
+    <div class="grid md:grid-cols-[1fr_320px] gap-10">
+      <div class="space-y-4" id="cart-items">
+        ${cart.map(i=>`<div class="flex gap-4 border-b border-black/5 pb-4" data-key="${i.key}">
+          <img src="${i.image}" class="w-24 h-24 object-cover bg-bk-offwhite">
+          <div class="flex-1">
+            <p class="font-semibold text-sm">${escapeHtml(i.name)}</p>
+            <p class="text-xs text-bk-gray mt-1">${i.color?escapeHtml(i.color)+' / ':''}${i.size?'Size '+i.size:''}</p>
+            <p class="text-sm font-bold mt-2">${fmtPrice(i.price)}</p>
+            <div class="flex items-center gap-3 mt-3">
+              <div class="flex items-center border border-black/15">
+                <button class="cart-dec w-8 h-8 hover:bg-bk-offwhite">−</button>
+                <span class="w-8 text-center text-sm">${i.qty}</span>
+                <button class="cart-inc w-8 h-8 hover:bg-bk-offwhite">+</button>
+              </div>
+              <button class="cart-remove text-xs text-bk-gray hover:text-bk-black underline">Remove</button>
+            </div>
+          </div>
+        </div>`).join('')}
+      </div>
+      <div class="bg-bk-offwhite p-6 h-fit">
+        <p class="font-display text-lg mb-4">ORDER SUMMARY</p>
+        <div class="flex justify-between text-sm mb-2"><span class="text-bk-gray">Subtotal</span><span>${fmtPrice(subtotal)}</span></div>
+        <div class="flex justify-between text-sm mb-4"><span class="text-bk-gray">Shipping</span><span>${shipping===0?'Free':fmtPrice(shipping)}</span></div>
+        <div class="flex justify-between font-bold text-base border-t border-black/10 pt-4 mb-6"><span>Total</span><span>${fmtPrice(subtotal+shipping)}</span></div>
+        <a href="#/checkout" class="block text-center bg-bk-black text-white font-bold text-sm tracking-wide py-3.5 hover:bg-bk-silverdark transition-colors">CHECKOUT</a>
+      </div>
+    </div>`}
+  </div>`;
+
+  app_.querySelectorAll('.cart-inc').forEach(b=>b.addEventListener('click', function(){ const key=this.closest('[data-key]').dataset.key; cart.find(i=>i.key===key).qty++; saveCart(); renderCart(); }));
+  app_.querySelectorAll('.cart-dec').forEach(b=>b.addEventListener('click', function(){ const key=this.closest('[data-key]').dataset.key; const it=cart.find(i=>i.key===key); it.qty=Math.max(1,it.qty-1); saveCart(); renderCart(); }));
+  app_.querySelectorAll('.cart-remove').forEach(b=>b.addEventListener('click', function(){ const key=this.closest('[data-key]').dataset.key; cart = cart.filter(i=>i.key!==key); saveCart(); renderCart(); }));
+}
+
+function renderCheckout(){
+  if(cart.length===0){ location.hash = '#/cart'; return; }
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  app_.innerHTML = `<div class="fade-in max-w-5xl mx-auto px-4 py-10">
+    <h1 class="font-display text-3xl mb-8">CHECKOUT</h1>
+    <div class="grid md:grid-cols-[1fr_320px] gap-10">
+      <form id="checkout-form" class="space-y-4">
+        <p class="font-semibold text-sm mb-1">CONTACT & DELIVERY</p>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <input required name="name" value="${currentUser?escapeHtml(currentUser.name):''}" placeholder="Full name" class="border border-black/15 px-3 py-3 text-sm">
+          <input required name="phone" placeholder="Phone number" class="border border-black/15 px-3 py-3 text-sm">
+        </div>
+        <input required type="email" name="email" value="${currentUser?escapeHtml(currentUser.email):''}" placeholder="Email" class="w-full border border-black/15 px-3 py-3 text-sm">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <input required name="city" placeholder="City" class="border border-black/15 px-3 py-3 text-sm">
+          <input name="area" placeholder="Area" class="border border-black/15 px-3 py-3 text-sm">
+        </div>
+        <input required name="address" placeholder="Street address" class="w-full border border-black/15 px-3 py-3 text-sm">
+        <textarea name="notes" placeholder="Order notes (optional)" rows="2" class="w-full border border-black/15 px-3 py-3 text-sm"></textarea>
+
+        <p class="font-semibold text-sm pt-4">PAYMENT METHOD</p>
+        <label class="flex items-center gap-2 border border-black/15 px-3 py-3 text-sm"><input type="radio" name="payment" value="cod" checked> Cash on Delivery</label>
+
+        <p class="font-semibold text-sm pt-4">COUPON CODE</p>
+        <div class="flex gap-2"><input name="coupon" placeholder="Try BK10" class="flex-1 border border-black/15 px-3 py-3 text-sm uppercase"></div>
+
+        <button id="place-order-btn" type="submit" class="w-full bg-bk-black text-white font-bold text-sm tracking-wide py-4 hover:bg-bk-silverdark transition-colors mt-4">PLACE ORDER</button>
+        <p id="checkout-error" class="text-sm text-red-600 hidden"></p>
+      </form>
+      <div class="bg-bk-offwhite p-6 h-fit">
+        <p class="font-display text-lg mb-4">ORDER SUMMARY</p>
+        ${cart.map(i=>`<div class="flex justify-between text-sm mb-2"><span class="text-bk-gray">${escapeHtml(i.name)} × ${i.qty}</span><span>${fmtPrice(i.price*i.qty)}</span></div>`).join('')}
+        <div class="flex justify-between font-bold text-base border-t border-black/10 pt-4 mt-4"><span>Subtotal</span><span>${fmtPrice(subtotal)}</span></div>
+        <p class="text-xs text-bk-gray mt-2">Shipping & discounts calculated at order confirmation.</p>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('checkout-form').addEventListener('submit', (e)=>{
+    e.preventDefault();
+    const btn = document.getElementById('place-order-btn');
+    const errEl = document.getElementById('checkout-error');
+    errEl.classList.add('hidden');
+    btn.disabled = true; btn.textContent = 'PLACING ORDER…';
+    const fd = new FormData(e.target);
+    const customer = { name: fd.get('name'), phone: fd.get('phone'), email: fd.get('email'), city: fd.get('city'), area: fd.get('area')||'', address: fd.get('address'), notes: fd.get('notes')||'' };
+    try{
+      const res = placeOrder(cart, customer, fd.get('payment'), (fd.get('coupon')||'').trim().toUpperCase() || null);
+      cart = []; saveCart();
+      location.hash = `#/order-confirmation/${res.orderId}`;
+    }catch(err){
+      errEl.textContent = err.message || 'Something went wrong placing your order.';
+      errEl.classList.remove('hidden');
+      btn.disabled = false; btn.textContent = 'PLACE ORDER';
+    }
+  });
+}
+
+function renderOrderConfirmation(orderId){
+  const o = orders.find(o=>o.id===orderId);
+  if(!o){ app_.innerHTML = `<div class="max-w-2xl mx-auto px-4 py-24 text-center"><p class="font-display text-2xl">ORDER NOT FOUND</p></div>`; return; }
+  app_.innerHTML = `<div class="fade-in max-w-2xl mx-auto px-4 py-24 text-center">
+    <div class="w-16 h-16 rounded-full bg-bk-offwhite text-bk-black flex items-center justify-center mx-auto mb-6"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <p class="font-display text-3xl mb-3">ORDER PLACED!</p>
+    <p class="text-bk-gray text-sm mb-1">Order number</p>
+    <p class="font-display text-xl text-bk-silverdark mb-6">${o.orderNumber}</p>
+    <p class="text-sm text-bk-gray mb-8">We'll deliver to ${escapeHtml(o.customer.address)}, ${escapeHtml(o.customer.city)}. Total due on delivery: <strong>${fmtPrice(o.total)}</strong>.</p>
+    <div class="flex gap-3 justify-center">
+      <a href="#/track" class="border border-bk-black text-sm font-bold px-6 py-3 hover:bg-bk-black hover:text-white transition-colors">TRACK ORDER</a>
+      <a href="#/shop" class="bg-bk-black text-white text-sm font-bold px-6 py-3 hover:bg-bk-silverdark transition-colors">CONTINUE SHOPPING</a>
+    </div>
+  </div>`;
+}
+
+const ORDER_STEPS = ['pending','confirmed','preparing','shipped','out_for_delivery','delivered'];
+const STEP_LABELS = { pending:'Order Received', confirmed:'Confirmed', preparing:'Preparing', shipped:'Shipped', out_for_delivery:'Out for Delivery', delivered:'Delivered' };
+function renderTrack(){
+  app_.innerHTML = `<div class="fade-in max-w-xl mx-auto px-4 py-16">
+    <h1 class="font-display text-3xl mb-2">TRACK YOUR ORDER</h1>
+    <p class="text-bk-gray text-sm mb-8">Enter your order number and the phone or email used at checkout.</p>
+    <form id="track-form" class="space-y-4">
+      <input required name="orderNumber" placeholder="Order number (e.g. BK-100001)" class="w-full border border-black/15 px-3 py-3 text-sm">
+      <input required name="contact" placeholder="Phone or email" class="w-full border border-black/15 px-3 py-3 text-sm">
+      <button class="w-full bg-bk-black text-white font-bold text-sm tracking-wide py-3.5 hover:bg-bk-silverdark transition-colors">TRACK ORDER</button>
+    </form>
+    <div id="track-result" class="mt-10"></div>
+  </div>`;
+  document.getElementById('track-form').addEventListener('submit', (e)=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const resultEl = document.getElementById('track-result');
+    const res = trackOrder(fd.get('orderNumber'), fd.get('contact'));
+    if(!res){ resultEl.innerHTML = `<p class="text-sm text-red-600">No order found with that number.</p>`; return; }
+    if(res==='FORBIDDEN'){ resultEl.innerHTML = `<p class="text-sm text-red-600">Order number found, but the contact info doesn't match.</p>`; return; }
+    const idx = ORDER_STEPS.indexOf(res.status);
+    resultEl.innerHTML = `<div class="border border-black/10 p-6">
+      <div class="flex justify-between mb-6"><p class="font-semibold text-sm">${res.orderNumber}</p><p class="text-sm font-bold">${fmtPrice(res.total)}</p></div>
+      <div class="space-y-0">
+        ${ORDER_STEPS.map((s,i)=>`<div class="flex items-start gap-3 ${i<ORDER_STEPS.length-1?'pb-6':''}">
+          <div class="flex flex-col items-center">
+            <div class="w-3 h-3 rounded-full ${i<=idx?'bg-bk-black':'bg-black/10'}"></div>
+            ${i<ORDER_STEPS.length-1?`<div class="w-0.5 flex-1 ${i<idx?'bg-bk-black':'bg-black/10'}" style="min-height:24px"></div>`:''}
+          </div>
+          <p class="text-sm ${i<=idx?'font-semibold':'text-bk-gray'}">${STEP_LABELS[s]}</p>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  });
+}
+
+function renderWishlist(){
+  const list = PRODUCTS.filter(p=>wishlistIds.has(p.id));
+  app_.innerHTML = `<div class="fade-in max-w-7xl mx-auto px-4 py-10">
+    <h1 class="font-display text-3xl mb-8">WISHLIST</h1>
+    ${list.length ? `<div class="grid grid-cols-2 md:grid-cols-4 gap-6">${list.map(productCard).join('')}</div>` : `<div class="py-20 text-center"><p class="font-display text-xl mb-3">YOUR WISHLIST IS EMPTY</p><a href="#/shop" class="text-bk-silverdark font-semibold">Browse products →</a></div>`}
+  </div>`;
+}
+
+function renderAccount(sub){
+  if(!currentUser){
+    app_.innerHTML = `<div class="fade-in max-w-md mx-auto px-4 py-16">
+      <div class="flex border-b border-black/10 mb-8">
+        <button id="tab-signin" class="flex-1 py-3 text-sm font-bold border-b-2 border-bk-black">SIGN IN</button>
+        <button id="tab-signup" class="flex-1 py-3 text-sm font-bold text-bk-gray border-b-2 border-transparent">CREATE ACCOUNT</button>
+      </div>
+      <form id="signin-form" class="space-y-4">
+        <input required type="email" name="email" placeholder="Email" class="w-full border border-black/15 px-3 py-3 text-sm">
+        <input required type="password" name="password" placeholder="Password" class="w-full border border-black/15 px-3 py-3 text-sm">
+        <button class="w-full bg-bk-black text-white font-bold text-sm tracking-wide py-3.5 hover:bg-bk-silverdark transition-colors">SIGN IN</button>
+      </form>
+      <form id="signup-form" class="space-y-4 hidden">
+        <input required name="name" placeholder="Full name" class="w-full border border-black/15 px-3 py-3 text-sm">
+        <input required type="email" name="email" placeholder="Email" class="w-full border border-black/15 px-3 py-3 text-sm">
+        <input required type="password" name="password" placeholder="Password" class="w-full border border-black/15 px-3 py-3 text-sm">
+        <button class="w-full bg-bk-black text-white font-bold text-sm tracking-wide py-3.5 hover:bg-bk-silverdark transition-colors">CREATE ACCOUNT</button>
+      </form>
+      <p id="auth-error" class="text-sm text-red-600 mt-3 hidden"></p>
+      <p class="text-xs text-bk-gray mt-6 text-center">Prefer not to sign in? You can still check out as a guest and <a href="#/track" class="text-bk-silverdark">track your order here</a>.</p>
+      <p class="text-[11px] text-bk-gray mt-3 text-center">Demo accounts are stored locally in this browser only.</p>
+    </div>`;
+    const errEl = document.getElementById('auth-error');
+    document.getElementById('tab-signin').addEventListener('click', ()=>{ document.getElementById('signin-form').classList.remove('hidden'); document.getElementById('signup-form').classList.add('hidden'); document.getElementById('tab-signin').classList.add('border-bk-black'); document.getElementById('tab-signin').classList.remove('text-bk-gray'); document.getElementById('tab-signup').classList.remove('border-bk-black'); document.getElementById('tab-signup').classList.add('text-bk-gray'); });
+    document.getElementById('tab-signup').addEventListener('click', ()=>{ document.getElementById('signup-form').classList.remove('hidden'); document.getElementById('signin-form').classList.add('hidden'); document.getElementById('tab-signup').classList.add('border-bk-black'); document.getElementById('tab-signup').classList.remove('text-bk-gray'); document.getElementById('tab-signin').classList.remove('border-bk-black'); document.getElementById('tab-signin').classList.add('text-bk-gray'); });
+    document.getElementById('signin-form').addEventListener('submit', (e)=>{
+      e.preventDefault(); errEl.classList.add('hidden');
+      const fd = new FormData(e.target);
+      try{ signInUser(fd.get('email'), fd.get('password')); toast('Welcome back!','success'); render(); }
+      catch(err){ errEl.textContent = err.message; errEl.classList.remove('hidden'); }
+    });
+    document.getElementById('signup-form').addEventListener('submit', (e)=>{
+      e.preventDefault(); errEl.classList.add('hidden');
+      const fd = new FormData(e.target);
+      try{ signUpUser(fd.get('name'), fd.get('email'), fd.get('password')); toast('Account created!','success'); render(); }
+      catch(err){ errEl.textContent = err.message; errEl.classList.remove('hidden'); }
+    });
+    return;
+  }
+
+  app_.innerHTML = `<div class="fade-in max-w-5xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between mb-8">
+      <h1 class="font-display text-3xl">MY ACCOUNT</h1>
+      <button id="signout-btn" class="text-sm font-semibold text-bk-gray hover:text-bk-black">Sign out</button>
+    </div>
+    <p class="text-sm text-bk-gray mb-8">Signed in as <strong>${escapeHtml(currentUser.email)}</strong></p>
+    <div class="flex gap-6 border-b border-black/10 mb-8 text-sm font-semibold">
+      <a href="#/account" class="py-3 border-b-2 ${!sub?'border-bk-black':'border-transparent text-bk-gray'}">Profile</a>
+      <a href="#/account/orders" class="py-3 border-b-2 ${sub==='orders'?'border-bk-black':'border-transparent text-bk-gray'}">Orders</a>
+    </div>
+    <div id="account-content"></div>
+  </div>`;
+  document.getElementById('signout-btn').addEventListener('click', ()=>{ signOutUser(); toast('Signed out'); location.hash='#/'; });
+
+  const content = document.getElementById('account-content');
+  if(sub==='orders'){
+    const myOrders = getMyOrders();
+    content.innerHTML = myOrders.length ? myOrders.map(o=>`<div class="border border-black/10 p-4 mb-3">
+      <div class="flex justify-between mb-2"><p class="font-semibold text-sm">${o.orderNumber}</p><p class="text-xs font-bold uppercase text-bk-silverdark">${(o.status||'').replace('_',' ')}</p></div>
+      <p class="text-xs text-bk-gray mb-2">${o.items.length} item(s)</p>
+      <p class="text-sm font-bold">${fmtPrice(o.total)}</p>
+    </div>`).join('') : `<p class="text-sm text-bk-gray">No orders yet.</p>`;
+  } else {
+    content.innerHTML = `<div class="grid sm:grid-cols-2 gap-4 max-w-md">
+      <div><p class="text-xs text-bk-gray mb-1">Name</p><p class="text-sm font-semibold">${escapeHtml(currentUser.name||'—')}</p></div>
+      <div><p class="text-xs text-bk-gray mb-1">Email</p><p class="text-sm font-semibold">${escapeHtml(currentUser.email)}</p></div>
+    </div>`;
+  }
+}
+
+function renderBrands(){
+  const brands = [...new Set(PRODUCTS.map(p=>p.brand).filter(Boolean))];
+  app_.innerHTML = `<div class="fade-in max-w-7xl mx-auto px-4 py-10"><h1 class="font-display text-3xl mb-8">BRANDS</h1><div class="flex flex-wrap gap-4">
+    ${brands.map(b=>`<a href="#/shop?brand=${encodeURIComponent(b)}" class="border border-black/15 px-6 py-4 font-display text-lg hover:border-bk-black transition-colors">${escapeHtml(b)}</a>`).join('')}
+  </div></div>`;
+}
+
+function renderStatic(title, body){
+  app_.innerHTML = `<div class="fade-in max-w-3xl mx-auto px-4 py-16"><h1 class="font-display text-3xl mb-6">${title}</h1><div class="text-sm text-bk-gray leading-relaxed space-y-4">${body}</div></div>`;
+}
+
+/* ---------------------------------------------------------------
+   ROUTER
+--------------------------------------------------------------- */
+function render(){
+  window.scrollTo(0,0);
+  document.getElementById('mobile-menu').classList.add('hidden');
+  const hash = location.hash || '#/';
+  const [path, queryStr] = hash.replace('#','').split('?');
+  const params = qs(queryStr||'');
+  const parts = path.split('/').filter(Boolean);
+  const newsletterSection = document.getElementById('newsletter-section');
+  newsletterSection.style.display = '';
+
+  if(parts.length===0) return renderHome();
+  if(parts[0]==='shop') return renderShop(params);
+  if(parts[0]==='product' && parts[1]) return renderProduct(parts[1]);
+  if(parts[0]==='cart') { newsletterSection.style.display='none'; return renderCart(); }
+  if(parts[0]==='checkout') { newsletterSection.style.display='none'; return renderCheckout(); }
+  if(parts[0]==='order-confirmation' && parts[1]) { newsletterSection.style.display='none'; return renderOrderConfirmation(parts[1]); }
+  if(parts[0]==='track') return renderTrack();
+  if(parts[0]==='wishlist') return renderWishlist();
+  if(parts[0]==='account') return renderAccount(parts[1]);
+  if(parts[0]==='brands') return renderBrands();
+  if(parts[0]==='about') return renderStatic('ABOUT BK', `<p>BK Store is built for people who move — sneakers, running, casual and sport shoes picked for comfort and made to last.</p>`);
+  if(parts[0]==='contact') return renderStatic('CONTACT US', `<p>Email us at hello@bkstore.example. We usually reply within one business day.</p>`);
+  if(parts[0]==='faq') return renderStatic('FAQ', `<p><strong>Shipping:</strong> Orders ship within 1-2 business days.</p><p><strong>Returns:</strong> 14-day hassle-free returns on unworn items.</p><p><strong>Payment:</strong> Cash on delivery is currently supported.</p>`);
+  if(parts[0]==='privacy') return renderStatic('PRIVACY POLICY', `<p>We only collect the information needed to process your orders and improve your shopping experience.</p>`);
+  if(parts[0]==='terms') return renderStatic('TERMS OF SERVICE', `<p>By using BK Store you agree to our standard terms of sale, including our return and delivery policies.</p>`);
+  renderHome();
+}
+window.addEventListener('hashchange', render);
+
+document.getElementById('burger-btn').addEventListener('click', ()=>document.getElementById('mobile-menu').classList.toggle('hidden'));
+document.getElementById('mobile-search-btn').addEventListener('click', ()=>document.getElementById('mobile-search-bar').classList.toggle('hidden'));
+function goSearch(val){ if(val && val.trim()) location.hash = `#/shop?q=${encodeURIComponent(val.trim())}`; }
+document.getElementById('nav-search').addEventListener('keydown', (e)=>{ if(e.key==='Enter') goSearch(e.target.value); });
+document.getElementById('nav-search-mobile').addEventListener('keydown', (e)=>{ if(e.key==='Enter') goSearch(e.target.value); });
+document.getElementById('newsletter-form').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const email = document.getElementById('newsletter-email').value;
+  subscribeNewsletter(email);
+  toast('Subscribed! Welcome to BK Store.', 'success'); e.target.reset();
+});
+
+/* ---------------------------------------------------------------
+   INIT
+--------------------------------------------------------------- */
+updateHeaderBadges();
+render();
+</script>
+</body>
+</html>
